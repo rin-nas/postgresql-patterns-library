@@ -2782,7 +2782,7 @@ psql -U postgres -qX --csv -d test -f /tmp/pg_settings_diff.sql > /tmp/pg_settin
 
 Возвращает серверы: мастер и зависимые реплики, включая каскадные.
 
-Представление [`pg_cluster_topology.sql`](views/pg_cluster_topology.sql)
+Представление [`cluster_topology`](https://github.com/rin-nas/psqlrc/blob/master/psqlrc/install/pro.cluster_topology.sql)
 
 Пример результата в `psql`:
 
