@@ -8,8 +8,8 @@ create or replace function public.interval_pretty(interval)
 begin atomic
     select
         case when gi < '1ms'::interval then '0'
-             when gi <  '1s'::interval then regexp_replace(to_char($1,                    'FMMS"ms"'), '(?<!\d)0+(?=\d+ms$)', '')
-             when gi < '10s'::interval then regexp_replace(to_char($1,            'FMSS"s" FMMS"ms"'), '(?<!\d)0+(?=\d+ms$)', '')
+             when gi <  '1s'::interval then to_char($1, 'FMMS')::int::text || 'ms'
+             when gi < '10s'::interval then regexp_replace(round(extract(epoch from $1), 2)::text, '\.0*$', '') || 's'
              when gi <  '1m'::interval then to_char($1,                           'FMSS"s"')
              when gi <  '1h'::interval then to_char($1,                   'FMMI"m" FMSS"s"')
              when gi <  '1d'::interval then to_char($1,         'FMHH24"h" FMMI"m"')
@@ -35,7 +35,7 @@ DO $do$
         search text;
     BEGIN
         FOREACH sign IN ARRAY array[1, -1] LOOP
-            search := case when sign = -1 then '(?!0)\d+' else '_' end;
+            search := case when sign = -1 then '(?!0)[\d\.]+' else '_' end;
 
             --positive
             assert public.interval_pretty(null) is null;
@@ -45,8 +45,9 @@ DO $do$
             assert public.interval_pretty( '0d  0h 23m 59s 110ms'::interval * sign) = regexp_replace(        '23m 59s',       search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m 10s 123ms'::interval * sign) = regexp_replace(            '10s',       search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m 10s   0ms'::interval * sign) = regexp_replace(            '10s',       search, '-\&', 'g');
-            assert public.interval_pretty( '0d  0h  0m  9s 123ms'::interval * sign) = regexp_replace(             '9s 123ms', search, '-\&', 'g');
-            assert public.interval_pretty( '0d  0h  0m  1s   0ms'::interval * sign) = regexp_replace(               '1s 0ms', search, '-\&', 'g');
+            assert public.interval_pretty( '0d  0h  0m  9s 123ms'::interval * sign) = regexp_replace(                '9.12s', search, '-\&', 'g');
+            assert public.interval_pretty( '0d  0h  0m  1s   9ms'::interval * sign) = regexp_replace(                '1.01s', search, '-\&', 'g');
+            assert public.interval_pretty( '0d  0h  0m  1s   0ms'::interval * sign) = regexp_replace(                   '1s', search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  0s 100ms'::interval * sign) = regexp_replace(                '100ms', search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  0s 101ms'::interval * sign) = regexp_replace(                '101ms', search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  0s 110ms'::interval * sign) = regexp_replace(                '110ms', search, '-\&', 'g');
