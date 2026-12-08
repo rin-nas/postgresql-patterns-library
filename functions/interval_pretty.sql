@@ -9,7 +9,7 @@ begin atomic
     select
         case when gi < '1ms'::interval then '0'
              when gi <  '1s'::interval then to_char($1, 'FMMS')::int::text || 'ms'
-             when gi < '10s'::interval then regexp_replace(round(extract(epoch from $1), 2)::text, '\.0*$', '') || 's'
+             when gi < '10s'::interval then regexp_replace(round(extract(epoch from $1), 2)::text, '\.00$|(\.[1-9])0$', '\1') || 's'
              when gi <  '1m'::interval then to_char($1,                           'FMSS"s"')
              when gi <  '1h'::interval then to_char($1,                   'FMMI"m" FMSS"s"')
              when gi <  '1d'::interval then to_char($1,         'FMHH24"h" FMMI"m"')
@@ -46,6 +46,7 @@ DO $do$
             assert public.interval_pretty( '0d  0h  0m 10s 123ms'::interval * sign) = regexp_replace(            '10s',       search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m 10s   0ms'::interval * sign) = regexp_replace(            '10s',       search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  9s 123ms'::interval * sign) = regexp_replace(                '9.12s', search, '-\&', 'g');
+            assert public.interval_pretty( '0d  0h  0m  1s 100ms'::interval * sign) = regexp_replace(                 '1.1s', search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  1s   9ms'::interval * sign) = regexp_replace(                '1.01s', search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  1s   0ms'::interval * sign) = regexp_replace(                   '1s', search, '-\&', 'g');
             assert public.interval_pretty( '0d  0h  0m  0s 100ms'::interval * sign) = regexp_replace(                '100ms', search, '-\&', 'g');
