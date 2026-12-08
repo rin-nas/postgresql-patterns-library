@@ -52,3 +52,10 @@ alter default privileges revoke all on schemas from PUBLIC;
 ```sql
 GRANT CREATE ON SCHEMA public TO app_owner_role;
 ```
+
+## Ссылки по теме безопасности
+
+Видео
+1. [Как минимизировать угрозы в PostgreSQL со стороны суперпользователя](https://rutube.ru/video/c57d613a8d9cef8fef4c94a4ff511e6d/) (Андрей Гусаков)
+1. [Ограничение доступа привилегированных пользователей к данным](https://rutube.ru/video/76f119043f31731650bed08e81e5a645/) (Андрей Гусаков)
+1. [Как снизить риски раскрытия конфиденциальной информации](https://rutube.ru/video/c315fcd840291b6da7f7eed2a07d5292/) (Маскирование данных СУБД) (Андрей Гусаков)
