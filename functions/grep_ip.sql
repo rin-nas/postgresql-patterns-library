@@ -1,4 +1,6 @@
-create or replace function public.grep_ip(str text)
+drop function if exists grep_ip(str text);
+
+create function public.grep_ip(str text)
     returns table (order_num int, "all" text, addr inet, port int, mask int)
     stable
     returns null on null input

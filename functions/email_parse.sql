@@ -1,10 +1,14 @@
-create or replace function public.email_parse(
+drop function if exists public.email_parse(
+    email text,
+    username out text,
+    domain out text
+);
+
+create function public.email_parse(
     email text,
     username out text,
     domain out text
 )
-    -- парсит email, возвращает record из 2-х элементов: username и domain
-    -- возвращает null, если email невалиден (минимальная проверка синтаксиса)
     returns record
     immutable
     returns null on null input
@@ -20,6 +24,15 @@ begin atomic
       and position('@' in email) > 1 --speed improves
       and octet_length(t[1]) <= 64 and octet_length(t[2]) <= 255;
 end;
+
+comment on function public.email_parse(
+    email text,
+    username out text,
+    domain out text
+) is $$
+    Парсит email, возвращает record из 2-х элементов: username и domain.
+    Возвращает null, если email невалиден (минимальная проверка синтаксиса).
+$$;
 
 -- TEST
 do $$

@@ -1,4 +1,6 @@
-create or replace function public.interval_pretty(interval)
+drop function if exists public.interval_pretty(interval);
+
+create function public.interval_pretty(interval)
     returns text
     immutable
     returns null on null input
