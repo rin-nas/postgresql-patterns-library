@@ -34,8 +34,8 @@ create function public.ping(
     remote_addr out inet, -- для подключения по хосту узнаём его IP
     latency     out interval, -- задержка (длительность отправки пакета туда и обратно)
     time_diff   out interval, -- разница во времени между локальным и удалённым сервером
-    local_duration  out interval, -- длительность выполнения локального запроса (т.е. функция ping() целиком)
-    remote_duration out interval  -- длительность выполнения удалённого запроса (local_duration > remote_duration)
+    local_duration  out interval, -- длительность выполнения локального запроса (T4 - T1)
+    remote_duration out interval  -- длительность выполнения удалённого запроса (T3 - T2)
 )
     returns record
     volatile -- !!!
@@ -104,6 +104,7 @@ exception
             exception_datatype   := PG_DATATYPE_NAME,
             exception_context    := PG_EXCEPTION_CONTEXT;
 
+        -- превращаем raise error (выполнение запроса прерывается с ошибкой) в raise warning (выполнение запроса продолжается, ошибка запишется в журнал)
         -- https://www.postgrespro.ru/docs/postgresql/current/plpgsql-errors-and-messages
         -- raise;         -- raise the original exception (так работает, но нам нужен warning)
         -- raise warning; -- raise the original exception as warning instead error (так НЕ работает)
